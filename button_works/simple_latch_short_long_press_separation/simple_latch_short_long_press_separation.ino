@@ -130,7 +130,10 @@ void button_event(){
     case MAYBE_PRESS:
       if(millis() - press_timer > DEBOUNCE_TIME){
         pressed_latch.latch(true);
-        mode1_latch.toggle();
+
+        // edge triggered, duplicates long press and short press
+        // mode1_latch.toggle();
+
         button_state = MAYBE_LONGPRESS;
       }
       if(digitalRead(BUTTON) == OFF){
@@ -161,6 +164,12 @@ void button_event(){
     case MAYBE_UNPRESS:
       if(millis() - press_timer > DEBOUNCE_TIME){
         pressed_latch.latch(false);
+
+        // implements separate tottle for short and long press
+        if(!mode2_latch.toggled()){
+          mode1_latch.toggle();
+        }
+
         button_state = REGISTER_UNPRESS;
       }
       if(digitalRead(BUTTON) == ON){
