@@ -68,15 +68,15 @@ public:
     pinMode(_button_pin, INPUT_PULLUP);
   }
 
-  Latch pressed_latch(){
+  Latch & pressed_latch(){
     return _pressed_latch;
   }
 
-  Latch shortpress_latch(){
+  Latch & shortpress_latch(){
     return _shortpress_latch;
   }
 
-  Latch longpress_latch(){
+  Latch & longpress_latch(){
     return _longpress_latch;
   }
 
