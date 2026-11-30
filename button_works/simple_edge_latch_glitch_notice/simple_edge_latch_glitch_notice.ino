@@ -11,8 +11,6 @@
 #define ON LOW
 #define OFF HIGH
 
-// bool button_press = false;
-
 enum ButtonState{
   IDLE,
   MAYBE_PRESS,
