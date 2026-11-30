@@ -9,10 +9,10 @@
 #define NUM_LEDS 3
 #define LED_STARTUP_TIME 100
 
-#define DEBOUNCE_TIME 100L
+#define DEBOUNCE_TIME 50L
 #define LONGPRESS_TIME 1000L
 
-#define NOTICE_TIME 500L
+#define NOTICE_TIME 300L
 
 class AsyncDelay{
 public:
@@ -208,23 +208,45 @@ void setup() {
 
 AsyncDelay shortpress_notice;
 
+// enum Mode{
+//   MODE_SHORT,
+//   MODE_LONG
+// };
+
+// Mode mode = MODE_SHORT;
+
 void loop() {
   button_ctrl.update();
 
   digitalWrite(BUTTON_LED, button_ctrl.pressed_latch().latched() ? HIGH : LOW);
   digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? LOW : HIGH);
 
-  if(button_ctrl.shortpress_latch().latched()){
-    button_ctrl.shortpress_latch().latch(false);
-    digitalWrite(GREEN_LED, LOW);
-    shortpress_notice.begin(NOTICE_TIME);
+  // Mode new_mode = button_ctrl.longpress_latch().latched() : MODE_LONG : MODE_SHORT;
+  // if(new_mode != mode){
+  // }
+
+  if(button_ctrl.longpress_latch().latched()){
+    // long pressed mode 2
+    if(button_ctrl.shortpress_latch().latched()){
+      button_ctrl.shortpress_latch().latch(false);
+      digitalWrite(GREEN_LED, LOW);
+      shortpress_notice.begin(NOTICE_TIME);
+
+    }
+  } else {
+    // regular mode 1
+    if(button_ctrl.shortpress_latch().latched()){
+      button_ctrl.shortpress_latch().latch(false);
+      digitalWrite(RED_LED, LOW);
+      shortpress_notice.begin(NOTICE_TIME);
+    }
+
   }
 
   if(shortpress_notice.expired()){
+    digitalWrite(RED_LED, HIGH);
     digitalWrite(GREEN_LED, HIGH);
   }
-
-  // digitalWrite(GREEN_LED, button_ctrl.shortpress_latch().latched() ? LOW : HIGH);
 
   delay(1);
 }
