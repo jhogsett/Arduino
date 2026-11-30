@@ -29,9 +29,9 @@ ButtonState button_state = IDLE;
 uint32_t press_timer;
 uint32_t longpress_timer;
 
-class SimpleLatch{
+class Latch{
 public:
-  SimpleLatch() : _state(false), _toggled(false) {};
+  Latch() : _state(false), _toggled(false) {};
 
   bool latch(bool state){
     if(state != _state){
@@ -60,9 +60,9 @@ private:
   bool _toggled;
 };
 
-class SimpleDelay{
+class AsyncDelay{
 public:
-  SimpleDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
+  AsyncDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
 
   void begin(uint32_t delay_time){
     _delay_time = delay_time;
@@ -83,12 +83,12 @@ private:
   bool _running;
 };
 
-SimpleLatch pressed_latch;
-SimpleLatch glitch_latch;
-SimpleLatch mode1_latch;
-SimpleLatch mode2_latch;
+Latch pressed_latch;
+Latch short_press_latch;
+Latch long_press_latch;
 
-SimpleDelay glitch_notice_delay;
+Latch glitch_latch;
+AsyncDelay glitch_notice_delay;
 
 void setup() {
 
@@ -107,10 +107,10 @@ void setup() {
   }
 
   pressed_latch.latch(false);
-  glitch_latch.latch(false);
-  mode1_latch.latch(false);
-  mode2_latch.latch(false);
+  short_press_latch.latch(false);
+  long_press_latch.latch(false);
 
+  glitch_latch.latch(false);
 }
 
 void button_event(){
@@ -132,7 +132,7 @@ void button_event(){
         pressed_latch.latch(true);
 
         // edge triggered, duplicates long press and short press
-        // mode1_latch.toggle();
+        // short_press_latch.toggle();
 
         button_state = MAYBE_LONGPRESS;
       }
@@ -144,7 +144,7 @@ void button_event(){
 
     case MAYBE_LONGPRESS:
       if(millis() - longpress_timer > LONGPRESS_TIME){
-        mode2_latch.toggle();
+        long_press_latch.toggle();
         button_state = REGISTER_PRESS;
       }
       if(digitalRead(BUTTON) == OFF){
@@ -166,8 +166,8 @@ void button_event(){
         pressed_latch.latch(false);
 
         // implements separate tottle for short and long press
-        if(!mode2_latch.toggled()){
-          mode1_latch.toggle();
+        if(!long_press_latch.toggled()){
+          short_press_latch.toggle();
         }
 
         button_state = REGISTER_UNPRESS;
@@ -199,8 +199,8 @@ void loop() {
     digitalWrite(RED_LED, OFF);
   }
 
-  digitalWrite(GREEN_LED, mode1_latch.latched() ? ON : OFF);
-  digitalWrite(BLUE_LED, mode2_latch.latched() ? ON : OFF);
+  digitalWrite(GREEN_LED, short_press_latch.latched() ? ON : OFF);
+  digitalWrite(BLUE_LED, long_press_latch.latched() ? ON : OFF);
 
   delay(1);
 }
