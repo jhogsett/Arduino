@@ -25,6 +25,8 @@ enum ButtonState{
 #define DEBOUNCE_TIME 100L
 #define LONGPRESS_TIME 1000L
 
+#define GLITCH_NOTICE_TIME 500L
+
 ButtonState button_state = IDLE;
 uint32_t press_timer;
 uint32_t longpress_timer;
@@ -60,31 +62,35 @@ private:
   bool _toggled;
 };
 
-// class SimpleToggler{
-// public:
-//   SimpleTogger(uint32_t on_time, uint32_t off_time) : _on_time(on_time), _off_time(off_time), _state(false) {}; 
+class SimpleDelay{
+public:
+  SimpleDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
 
-//   void begin()
+  void begin(uint32_t delay_time){
+    _delay_time = delay_time;
+    _start_time = millis();
+    _running = true;
+  }
 
-//   bool step(){
-//     if(_state == false){
+  bool expired(){
+    if(_running){
+      _running = millis() - _start_time < _delay_time; 
+    }
+    return !_running;
+  }
 
-//     } else {
-
-//     }
-//   }
-
-// private:
-//   bool _state;
-//   uint32_t _on_time;
-//   uint32_t _off_time;
-
-// };
+private:
+  uint32_t _delay_time;
+  uint32_t _start_time;
+  bool _running;
+};
 
 SimpleLatch pressed_latch;
 SimpleLatch glitch_latch;
 SimpleLatch mode1_latch;
 SimpleLatch mode2_latch;
+
+SimpleDelay glitch_notice_delay;
 
 void setup() {
 
@@ -115,6 +121,7 @@ void button_event(){
     case IDLE:
       pressed_latch.latch(false);
       glitch_latch.latch(false);
+
       if(digitalRead(BUTTON) == ON){
         press_timer = millis();
         longpress_timer = millis();
@@ -123,11 +130,10 @@ void button_event(){
       break;
 
     case MAYBE_PRESS:
-      if(millis() > press_timer + DEBOUNCE_TIME){
+      if(millis() - press_timer > DEBOUNCE_TIME){
         pressed_latch.latch(true);
         mode1_latch.toggle();
         button_state = MAYBE_LONGPRESS;
-        // button_state = REGISTER_PRESS;
       }
       if(digitalRead(BUTTON) == OFF){
         glitch_latch.latch(true);
@@ -136,7 +142,7 @@ void button_event(){
       break;
 
     case MAYBE_LONGPRESS:
-      if(millis() > longpress_timer + LONGPRESS_TIME){
+      if(millis() - longpress_timer > LONGPRESS_TIME){
         mode2_latch.toggle();
         button_state = REGISTER_PRESS;
       }
@@ -155,8 +161,7 @@ void button_event(){
       break;
 
     case MAYBE_UNPRESS:
-      if(millis() > press_timer + DEBOUNCE_TIME){
-        // mode2_latch.latch(false);
+      if(millis() - press_timer > DEBOUNCE_TIME){
         pressed_latch.latch(false);
         button_state = REGISTER_UNPRESS;
       }
@@ -170,7 +175,6 @@ void button_event(){
       button_state = IDLE;
       break;
   }
-
 }
 
 
@@ -178,18 +182,18 @@ void loop() {
   button_event();
 
   digitalWrite(BUTTON_LED, pressed_latch.latched() ? HIGH : LOW);
-  digitalWrite(RED_LED, glitch_latch.latched() ? ON : OFF);
+
+  if(glitch_latch.toggled()){
+    glitch_notice_delay.begin(GLITCH_NOTICE_TIME);
+    digitalWrite(RED_LED, ON);
+  }
+
+  if(glitch_notice_delay.expired()){
+    digitalWrite(RED_LED, OFF);
+  }
 
   digitalWrite(GREEN_LED, mode1_latch.latched() ? ON : OFF);
   digitalWrite(BLUE_LED, mode2_latch.latched() ? ON : OFF);
-
-  // if(mode1_latch.toggled()){
-  //   digitalWrite(BUTTON_LED, mode1_latch.latched() ? HIGH : LOW);
-  // }
-
-  // if(mode2_latch.toggled()){
-  //   digitalWrite(BUTTON_LED, mode2_latch.latched() ? HIGH : LOW);
-  // }
 
   delay(1);
 }
