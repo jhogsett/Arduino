@@ -197,9 +197,9 @@ void setup() {
 
   for(int i = 0; i < NUM_LEDS; i++){
     pinMode(FIRST_LED + i, OUTPUT);
-    digitalWrite(FIRST_LED + i, LOW);
-    delay(LED_STARTUP_TIME);
     digitalWrite(FIRST_LED + i, HIGH);
+    delay(LED_STARTUP_TIME);
+    digitalWrite(FIRST_LED + i, LOW);
   }
 
   button_ctrl.begin();
@@ -219,7 +219,7 @@ void loop() {
   button_ctrl.update();
 
   digitalWrite(BUTTON_LED, button_ctrl.pressed_latch().latched() ? HIGH : LOW);
-  digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? LOW : HIGH);
+  digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? HIGH : LOW);
 
   // Mode new_mode = button_ctrl.longpress_latch().latched() : MODE_LONG : MODE_SHORT;
   // if(new_mode != mode){
@@ -229,7 +229,7 @@ void loop() {
     // long pressed mode 2
     if(button_ctrl.shortpress_latch().latched()){
       button_ctrl.shortpress_latch().latch(false);
-      digitalWrite(GREEN_LED, LOW);
+      digitalWrite(GREEN_LED, HIGH);
       shortpress_notice.begin(NOTICE_TIME);
 
     }
@@ -237,15 +237,15 @@ void loop() {
     // regular mode 1
     if(button_ctrl.shortpress_latch().latched()){
       button_ctrl.shortpress_latch().latch(false);
-      digitalWrite(RED_LED, LOW);
+      digitalWrite(RED_LED, HIGH);
       shortpress_notice.begin(NOTICE_TIME);
     }
 
   }
 
   if(shortpress_notice.expired()){
-    digitalWrite(RED_LED, HIGH);
-    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(RED_LED, LOW);
+    digitalWrite(GREEN_LED, LOW);
   }
 
   delay(1);

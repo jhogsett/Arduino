@@ -175,9 +175,9 @@ void setup() {
 
   for(int i = 0; i < NUM_LEDS; i++){
     pinMode(FIRST_LED + i, OUTPUT);
-    digitalWrite(FIRST_LED + i, LOW);
-    delay(LED_STARTUP_TIME);
     digitalWrite(FIRST_LED + i, HIGH);
+    delay(LED_STARTUP_TIME);
+    digitalWrite(FIRST_LED + i, LOW);
   }
 
   button_ctrl.begin();
@@ -190,8 +190,8 @@ void loop() {
   button_ctrl.update();
 
   digitalWrite(BUTTON_LED, button_ctrl.pressed_latch().latched() ? HIGH : LOW);
-  digitalWrite(GREEN_LED, button_ctrl.shortpress_latch().latched() ? LOW : HIGH);
-  digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? LOW : HIGH);
+  digitalWrite(GREEN_LED, button_ctrl.shortpress_latch().latched() ? HIGH : LOW);
+  digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? HIGH : LOW);
 
   delay(1);
 }
