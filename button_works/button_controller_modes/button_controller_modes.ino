@@ -24,6 +24,10 @@ public:
     _running = true;
   }
 
+  void reset(){
+    _running = false;
+  }
+
   bool expired(){
     if(_running){
       _running = millis() - _start_time < _delay_time; 
@@ -206,14 +210,75 @@ void setup() {
 
 }
 
-AsyncDelay shortpress_notice;
+AsyncDelay short_mode_notice;
+AsyncDelay long_mode_notice;
 
-// enum Mode{
-//   MODE_SHORT,
-//   MODE_LONG
-// };
+enum Mode{
+  MODE_SHORT,
+  MODE_LONG
+};
 
-// Mode mode = MODE_SHORT;
+Mode mode = MODE_SHORT;
+
+void enter_long_press_mode(bool enter){
+  Mode new_mode = enter ? MODE_LONG : MODE_SHORT;
+  if(new_mode != mode){
+    if(mode == MODE_LONG){
+      long_mode_reset();
+    } else {
+      short_mode_reset();
+    }
+    mode = new_mode;
+  }
+}
+
+void short_mode_command(){
+  short_mode_notice.begin(NOTICE_TIME);
+  digitalWrite(RED_LED, HIGH);
+}
+
+void short_mode_update(){
+  if(short_mode_notice.expired()){
+    short_mode_reset();
+  }
+}
+
+void short_mode_reset(){
+  short_mode_notice.reset();
+  digitalWrite(RED_LED, LOW);
+}
+
+void long_mode_command(){
+  long_mode_notice.begin(NOTICE_TIME);
+  digitalWrite(GREEN_LED, HIGH);
+}
+
+void long_mode_update(){
+  if(long_mode_notice.expired()){
+    long_mode_reset();
+  }
+}
+
+void long_mode_reset(){
+  long_mode_notice.reset();
+  digitalWrite(GREEN_LED, LOW);
+}
+
+void dispatch_short_press(){
+  if(mode == MODE_LONG){
+    long_mode_command();
+  } else {
+    short_mode_command();
+  }
+}
+
+void dispatch_update(){
+  if(mode == MODE_LONG){
+    long_mode_update();
+  } else {
+    short_mode_update();
+  }
+}
 
 void loop() {
   button_ctrl.update();
@@ -221,32 +286,22 @@ void loop() {
   digitalWrite(BUTTON_LED, button_ctrl.pressed_latch().latched() ? HIGH : LOW);
   digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? HIGH : LOW);
 
-  // Mode new_mode = button_ctrl.longpress_latch().latched() : MODE_LONG : MODE_SHORT;
-  // if(new_mode != mode){
-  // }
-
   if(button_ctrl.longpress_latch().latched()){
-    // long pressed mode 2
-    if(button_ctrl.shortpress_latch().latched()){
-      button_ctrl.shortpress_latch().latch(false);
-      digitalWrite(GREEN_LED, HIGH);
-      shortpress_notice.begin(NOTICE_TIME);
+    // long pressed mode
+    enter_long_press_mode(true);
 
-    }
   } else {
-    // regular mode 1
-    if(button_ctrl.shortpress_latch().latched()){
-      button_ctrl.shortpress_latch().latch(false);
-      digitalWrite(RED_LED, HIGH);
-      shortpress_notice.begin(NOTICE_TIME);
-    }
+    // short pressed_mode
+    enter_long_press_mode(false);
 
   }
 
-  if(shortpress_notice.expired()){
-    digitalWrite(RED_LED, LOW);
-    digitalWrite(GREEN_LED, LOW);
+  if(button_ctrl.shortpress_latch().latched()){
+    button_ctrl.shortpress_latch().latch(false);
+    dispatch_short_press();
   }
+
+  dispatch_update();
 
   delay(1);
 }
