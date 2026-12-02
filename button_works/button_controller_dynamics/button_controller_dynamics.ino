@@ -17,32 +17,32 @@
 #define TOGGLE_ON_TIME 200
 #define TOGGLE_OFF_TIME 800
 
-class AsyncDelay{
-public:
-  AsyncDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
+// class AsyncDelay{
+// public:
+//   AsyncDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
 
-  void begin(uint32_t delay_time){
-    _delay_time = delay_time;
-    _start_time = millis();
-    _running = true;
-  }
+//   void begin(uint32_t delay_time){
+//     _delay_time = delay_time;
+//     _start_time = millis();
+//     _running = true;
+//   }
 
-  void reset(){
-    _running = false;
-  }
+//   void reset(){
+//     _running = false;
+//   }
 
-  bool expired(){
-    if(_running){
-      _running = millis() - _start_time < _delay_time; 
-    }
-    return !_running;
-  }
+//   bool expired(){
+//     if(_running){
+//       _running = millis() - _start_time < _delay_time; 
+//     }
+//     return !_running;
+//   }
 
-private:
-  uint32_t _delay_time;
-  uint32_t _start_time;
-  bool _running;
-};
+// private:
+//   uint32_t _delay_time;
+//   uint32_t _start_time;
+//   bool _running;
+// };
 
 class AsyncTimeToggle{
 public:
@@ -152,17 +152,29 @@ public:
     pinMode(_button_pin, INPUT_PULLUP);
   }
 
-  Latch & pressed_latch(){
-    return _pressed_latch;
+  bool pressed(){
+    return _pressed_latch.latched();
   }
 
-  Latch & shortpress_latch(){
-    return _shortpress_latch;
+  bool short_pressed(){
+    return _shortpress_latch.toggled();
   }
 
-  Latch & longpress_latch(){
-    return _longpress_latch;
+  bool long_latched(){
+    return _longpress_latch.latched();
   }
+
+  // Latch & pressed_latch(){
+  //   return _pressed_latch;
+  // }
+
+  // Latch & shortpress_latch(){
+  //   return _shortpress_latch;
+  // }
+
+  // Latch & longpress_latch(){
+  //   return _longpress_latch;
+  // }
 
 void update(){
   switch(_button_state){
@@ -264,9 +276,6 @@ void setup() {
 
 }
 
-// AsyncDelay short_mode_notice;
-// AsyncDelay long_mode_notice;
-
 AsyncTimeToggle short_mode_toggle;
 AsyncTimeToggle long_mode_toggle;
 
@@ -343,20 +352,21 @@ void dispatch_update(){
 void loop() {
   button_ctrl.update();
 
-  digitalWrite(BUTTON_LED, button_ctrl.pressed_latch().latched() ? HIGH : LOW);
-  digitalWrite(BLUE_LED, button_ctrl.longpress_latch().latched() ? HIGH : LOW);
+  digitalWrite(BUTTON_LED, button_ctrl.pressed() ? HIGH : LOW);
 
-  if(button_ctrl.longpress_latch().latched()){
+  if(button_ctrl.long_latched()){
     // long pressed mode
+    digitalWrite(BLUE_LED, HIGH);
     enter_long_press_mode(true);
 
   } else {
     // short pressed_mode
+    digitalWrite(BLUE_LED, LOW);
     enter_long_press_mode(false);
 
   }
 
-  if(button_ctrl.shortpress_latch().toggled()){
+  if(button_ctrl.short_pressed()){
     dispatch_short_press();
   }
 
