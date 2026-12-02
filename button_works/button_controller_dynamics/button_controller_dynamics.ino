@@ -321,14 +321,6 @@ void long_mode_reset(){
 
 void enter_long_press_mode(bool enter){
   mode = enter ? MODE_LONG : MODE_SHORT;
-  // if(new_mode != mode){
-  //   if(mode == MODE_LONG){
-  //     long_mode_reset();
-  //   } else {
-  //     short_mode_reset();
-  //   }
-  //   mode = new_mode;
-  // }
 }
 
 void dispatch_short_press(){
@@ -342,6 +334,10 @@ void dispatch_short_press(){
 void dispatch_update(){
   long_mode_update();
   short_mode_update();
+
+  if(!button_ctrl.pressed_latch().latched()){
+    digitalWrite(BUTTON_LED, short_mode_toggle.phase() && long_mode_toggle.phase() ? HIGH : LOW);
+  }
 }
 
 void loop() {
