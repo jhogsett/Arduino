@@ -296,8 +296,7 @@ void loop() {
 
   }
 
-  if(button_ctrl.shortpress_latch().latched()){
-    button_ctrl.shortpress_latch().latch(false);
+  if(button_ctrl.shortpress_latch().toggled()){
     dispatch_short_press();
   }
 
