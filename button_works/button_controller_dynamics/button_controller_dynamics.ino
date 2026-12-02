@@ -12,37 +12,8 @@
 #define DEBOUNCE_TIME 50L
 #define LONGPRESS_TIME 1000L
 
-// #define NOTICE_TIME 300L
-
 #define TOGGLE_ON_TIME 200
 #define TOGGLE_OFF_TIME 800
-
-// class AsyncDelay{
-// public:
-//   AsyncDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
-
-//   void begin(uint32_t delay_time){
-//     _delay_time = delay_time;
-//     _start_time = millis();
-//     _running = true;
-//   }
-
-//   void reset(){
-//     _running = false;
-//   }
-
-//   bool expired(){
-//     if(_running){
-//       _running = millis() - _start_time < _delay_time; 
-//     }
-//     return !_running;
-//   }
-
-// private:
-//   uint32_t _delay_time;
-//   uint32_t _start_time;
-//   bool _running;
-// };
 
 class AsyncTimeToggle{
 public:
@@ -164,18 +135,6 @@ public:
     return _longpress_latch.latched();
   }
 
-  // Latch & pressed_latch(){
-  //   return _pressed_latch;
-  // }
-
-  // Latch & shortpress_latch(){
-  //   return _shortpress_latch;
-  // }
-
-  // Latch & longpress_latch(){
-  //   return _longpress_latch;
-  // }
-
 void update(){
   switch(_button_state){
     case IDLE:
@@ -273,7 +232,6 @@ void setup() {
   }
 
   button_ctrl.begin();
-
 }
 
 AsyncTimeToggle short_mode_toggle;
@@ -355,12 +313,10 @@ void loop() {
   digitalWrite(BUTTON_LED, button_ctrl.pressed() ? HIGH : LOW);
 
   if(button_ctrl.long_latched()){
-    // long pressed mode
     digitalWrite(BLUE_LED, HIGH);
     enter_long_press_mode(true);
 
   } else {
-    // short pressed_mode
     digitalWrite(BLUE_LED, LOW);
     enter_long_press_mode(false);
 
