@@ -344,7 +344,7 @@ void dispatch_update(){
   long_mode_update();
   short_mode_update();
 
-  if(!button_ctrl.pressed_latch().latched()){
+  if(!button_ctrl.pressed()){
     digitalWrite(BUTTON_LED, short_mode_toggle.phase() && long_mode_toggle.phase() ? HIGH : LOW);
   }
 }
