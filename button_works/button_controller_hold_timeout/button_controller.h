@@ -52,7 +52,13 @@ public:
     MAYBE_UNPRESS
   };
 
-  ButtonController(uint8_t button_pin, uint16_t debounce_time, uint16_t longpress_time, uint16_t holdpress_time)
+  ButtonController(
+    uint8_t button_pin,
+    uint16_t debounce_time,
+    uint16_t longpress_time,
+    uint16_t holdpress_time,
+    uint16_t long_timeout_sec = 0
+  )
     : _button_pin(button_pin),
       _button_state(IDLE),
       _prior_state(IDLE),
@@ -60,8 +66,10 @@ public:
       _debounce_time(debounce_time),
       _longpress_time(longpress_time),
       _hold_time(holdpress_time),
+      _long_timeout_ms(static_cast<uint32_t>(long_timeout_sec) * 1000UL),
       _debounce_timer(0L),
-      _press_start_timer(0L) {}
+      _press_start_timer(0L),
+      _long_activity_timer(0L) {}
 
   void begin() {
     pinMode(_button_pin, INPUT_PULLUP);
@@ -96,6 +104,13 @@ public:
       case IDLE:
         _press_cue = false;
 
+        // Auto-exit long-press mode after inactivity timeout (if enabled)
+        if (_long_timeout_ms > 0 && _longpress_latch.latched()) {
+          if (millis() - _long_activity_timer >= _long_timeout_ms) {
+            _longpress_latch.clear();
+          }
+        }
+
         if (digitalRead(_button_pin) == LOW) {
           _debounce_timer = millis();
           _button_state = MAYBE_PRESS;
@@ -108,6 +123,7 @@ public:
         } else if (millis() - _debounce_timer >= _debounce_time) {
           _press_cue = true;
           _press_start_timer = millis();
+          _long_activity_timer = millis(); // Any button press keeps long-mode alive
           _button_state = MAYBE_LONGPRESS;
         }
         break;
@@ -145,7 +161,9 @@ public:
           if (_prior_state == MAYBE_LONGPRESS) {
             _shortpress_latch.toggle();
           } else if (_prior_state == MAYBE_HOLDPRESS) {
-            _longpress_latch.toggle();
+            if (_longpress_latch.toggle()) {
+              _long_activity_timer = millis(); // Start timeout countdown upon entering long mode
+            }
           }
 
           _button_state = IDLE;
@@ -171,9 +189,11 @@ private:
   uint16_t _debounce_time;
   uint16_t _longpress_time;
   uint16_t _hold_time;
+  uint32_t _long_timeout_ms;
 
   uint32_t _debounce_timer;
   uint32_t _press_start_timer;
+  uint32_t _long_activity_timer;
 
   Latch _shortpress_latch;
   Latch _longpress_latch;
