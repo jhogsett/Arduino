@@ -13,8 +13,9 @@
 #include <HT16K33Disp.h>
 
 // #define PAIR1
-#define PAIR2
-// #define PAIR3
+// #define PAIR2
+#define PAIR3
+// #define PAIR4
 
 #ifdef PAIR1
 #define CLIENT_ADDRESS 1
@@ -31,6 +32,12 @@
 #ifdef PAIR3
 #define CLIENT_ADDRESS 5
 #define SERVER_ADDRESS 6
+#endif
+
+// garage door status
+#ifdef PAIR4
+#define CLIENT_ADDRESS 7
+#define SERVER_ADDRESS 8
 #endif
 
 #define DATARATE 480

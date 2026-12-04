@@ -15,8 +15,9 @@
 AHT20 aht20;
 
 // #define PAIR1
-#define PAIR2
-// #define PAIR3
+// #define PAIR2
+#define PAIR3
+// #define PAIR4
 
 // range finder/counter unit
 #ifdef PAIR1
@@ -36,10 +37,17 @@ AHT20 aht20;
 #define SERVER_ADDRESS 6
 #endif
 
+// garage door status
+#ifdef PAIR4
+#define CLIENT_ADDRESS 7
+#define SERVER_ADDRESS 8
+#endif
+
 #define DATARATE 480
 #define RETRIES 3
 #define TIMEOUT 1000
-#define WAITDEL 30000
+#define WAITDEL 25
+#define WAITRAND 10
 // 30000
 
 // Singleton instance of the radio driver
@@ -145,5 +153,8 @@ void loop()
     // Serial.println("sendtoWait failed");
     sendfailcount++;
   }
-  delay(WAITDEL);
+
+  long random_delay = (WAITDEL * 1000) + random(WAITRAND * 1000);
+  Serial.println(random_delay);
+  delay(random_delay);
 }
