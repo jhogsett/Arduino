@@ -12,6 +12,7 @@
 #define PAIR1
 // #define PAIR2
 // #define PAIR3
+// #define PAIR4
 
 // range finder/counter unit
 #ifdef PAIR1
@@ -25,10 +26,16 @@
 #define SERVER_ADDRESS 4
 #endif
 
-// temp display #2 backroom or shed
+// temp display #2 shed
 #ifdef PAIR3
 #define CLIENT_ADDRESS 5
 #define SERVER_ADDRESS 6
+#endif
+
+// garage door status
+#ifdef PAIR4
+#define CLIENT_ADDRESS 7
+#define SERVER_ADDRESS 8
 #endif
 
 #define DATARATE 480
