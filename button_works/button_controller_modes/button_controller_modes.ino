@@ -1,4 +1,6 @@
 
+#include <async_delay.h>
+
 #define BUTTON_PIN 2
 #define BUTTON_LED 3
 
@@ -13,33 +15,6 @@
 #define LONGPRESS_TIME 1000L
 
 #define NOTICE_TIME 300L
-
-class AsyncDelay{
-public:
-  AsyncDelay() : _delay_time(0L), _start_time(0L), _running(false) {}
-
-  void begin(uint32_t delay_time){
-    _delay_time = delay_time;
-    _start_time = millis();
-    _running = true;
-  }
-
-  void reset(){
-    _running = false;
-  }
-
-  bool expired(){
-    if(_running){
-      _running = millis() - _start_time < _delay_time; 
-    }
-    return !_running;
-  }
-
-private:
-  uint32_t _delay_time;
-  uint32_t _start_time;
-  bool _running;
-};
 
 class ButtonController{
 public:
@@ -233,12 +208,12 @@ void enter_long_press_mode(bool enter){
 }
 
 void short_mode_command(){
-  short_mode_notice.begin(NOTICE_TIME);
+  short_mode_notice.start(NOTICE_TIME);
   digitalWrite(RED_LED, HIGH);
 }
 
 void short_mode_update(){
-  if(short_mode_notice.expired()){
+  if(!short_mode_notice.update()){
     short_mode_reset();
   }
 }
@@ -249,12 +224,12 @@ void short_mode_reset(){
 }
 
 void long_mode_command(){
-  long_mode_notice.begin(NOTICE_TIME);
+  long_mode_notice.start(NOTICE_TIME);
   digitalWrite(GREEN_LED, HIGH);
 }
 
 void long_mode_update(){
-  if(long_mode_notice.expired()){
+  if(!long_mode_notice.update()){
     long_mode_reset();
   }
 }
